@@ -26,10 +26,6 @@ Thumbs.db
 # Logs
 *.log
 
-# Coverage
-.coverage
-htmlcov/
-
 # Environment variables
 .env
 .env.local
@@ -37,6 +33,3 @@ htmlcov/
 # Database migrations (except initial)
 movies/migrations/00*.py
 !movies/migrations/__init__.py
-
-# Static files collected
-staticfiles/
