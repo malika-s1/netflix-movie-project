@@ -1,0 +1,130 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}{{ movie.title }} - MovieFlix{% endblock %}
+
+{% block content %}
+<!-- Заголовок фильма -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <img src="{{ movie.poster.url }}" class="img-fluid rounded" alt="{{ movie.title }}">
+    </div>
+    <div class="col-md-8">
+        <h1 class="display-5">{{ movie.title }}</h1>
+        {% if movie.original_title %}
+        <h5 class="text-muted">{{ movie.original_title }}</h5>
+        {% endif %}
+        
+        <div class="mt-3">
+            <span class="rating-badge fs-5">{{ movie.rating }}/10</span>
+            <span class="ms-3">{{ movie.year }}  {{ movie.country }}  {{ movie.get_duration }}</span>
+        </div>
+        
+        <!-- Жанры -->
+        <div class="my-3">
+            {% for genre in movie.genres.all %}
+            <a href="{% url 'genre_detail' genre.slug %}" class="genre-badge">{{ genre.name }}</a>
+            {% endfor %}
+        </div>
+        
+        <!-- Кнопки действий -->
+        <div class="mt-4">
+            {% if movie.trailer_url %}
+            <a href="{{ movie.trailer_url }}" target="_blank" class="btn btn-danger">
+                <i class="bi bi-play-fill"></i> Трейлер
+            </a>
+            {% endif %}
+            
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'toggle_watchlist' movie.id %}" class="d-inline">
+                    {% csrf_token %}
+                    {% if in_watchlist %}
+                    <button type="submit" class="btn btn-outline-warning">
+                        <i class="bi bi-bookmark-check-fill"></i> В списке
+                    </button>
+                    {% else %}
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-bookmark-plus"></i> Смотреть позже
+                    </button>
+                    {% endif %}
+                </form>
+            {% endif %}
+        </div>
+        
+        <!-- Описание -->
+        <div class="mt-4">
+            <h4>Описание</h4>
+            <p>{{ movie.description }}</p>
+        </div>
+        
+        <!-- Информация о съемочной группе -->
+        {% if movie.director or movie.actors.all %}
+        <div class="mt-4">
+            <h4>Съемочная группа</h4>
+            {% if movie.director %}
+            <p><strong>Режиссер:</strong> {{ movie.director.name }}</p>
+            {% endif %}
+            
+            {% if movie.actors.all %}
+            <p><strong>В ролях:</strong>
+                {% for actor in movie.actors.all|slice:":5" %}
+                {{ actor.name }}{% if not forloop.last %}, {% endif %}
+                {% endfor %}
+            </p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Отзывы -->
+<div class="row mt-5">
+    <div class="col-12">
+        <h3><i class="bi bi-chat-left-text"></i> Отзывы ({{ reviews.count }})</h3>
+        
+        <!-- Форма добавления отзыва -->
+        {% if user.is_authenticated %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Оставить отзыв</h5>
+                <form method="post" action="{% url 'add_review' movie.id %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Оценка (1-10)</label>
+                        <select name="rating" class="form-control" style="max-width: 200px;">
+                            {% for i in "12345678910" %}
+                            <option value="{{ forloop.counter }}">{{ forloop.counter }}/10</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Текст отзыва</label>
+                        <textarea name="text" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        <!-- Список отзывов -->
+        {% for review in reviews %}
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <h6 class="card-title">
+                        <i class="bi bi-person-circle"></i> {{ review.user.username }}
+                    </h6>
+                    <span class="rating-badge">{{ review.rating }}/10</span>
+                </div>
+                <p class="card-text mt-2">{{ review.text }}</p>
+                <small class="text-muted">{{ review.created_at|date:"d.m.Y H:i" }}</small>
+            </div>
+        </div>
+        {% empty %}
+        <div class="alert alert-info">
+            Пока нет отзывов. Будьте первым!
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

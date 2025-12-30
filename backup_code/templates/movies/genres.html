@@ -1,0 +1,29 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}MovieFlix - Жанры{% endblock %}
+
+{% block content %}
+<h1 class="mb-4"><i class="bi bi-tags"></i> Все жанры</h1>
+
+<div class="row">
+    {% for genre in genres %}
+    <div class="col-md-3 col-sm-4 col-6 mb-4">
+        <a href="{% url 'genre_detail' genre.slug %}" class="text-decoration-none">
+            <div class="card text-center py-5 hover-shadow">
+                <div class="card-body">
+                    <h4 class="card-title">{{ genre.name }}</h4>
+                    <small class="text-muted">{{ genre.movie_set.count }} фильмов</small>
+                </div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info text-center py-5">
+            <i class="bi bi-tag display-4 d-block mb-3"></i>
+            <h3>Жанры не найдены</h3>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

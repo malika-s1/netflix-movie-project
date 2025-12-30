@@ -1,0 +1,72 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto">
+            <form action="{% url 'movies:search' %}" method="get" class="d-flex">
+                <input type="text" name="q" value="{{ query }}" 
+                       class="form-control form-control-lg" 
+                       placeholder="Поиск фильмов и сериалов...">
+                <button type="submit" class="btn btn-primary ms-2">
+                    <i class="fas fa-search"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    {% if query %}
+        <h2 class="mb-4">Результаты поиска: "{{ query }}"</h2>
+        
+        {% if movies %}
+            <div class="row g-4">
+                {% for movie in movies %}
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="movie-card">
+                        <div class="position-relative">
+                            {% if movie.poster_url %}
+                                <img src="{{ movie.poster_url }}" class="movie-poster" alt="{{ movie.title }}">
+                            {% else %}
+                                <div class="movie-poster bg-dark-secondary d-flex align-items-center justify-content-center">
+                                    <i class="fas fa-film fa-3x text-gray"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="movie-info">
+                            <h5 class="movie-title">{{ movie.title }}</h5>
+                            <div class="movie-meta">
+                                <span>{{ movie.year }}</span>
+                                <span>{{ movie.duration }} мин</span>
+                                {% if movie.movie_type == 'series' %}
+                                    <span class="badge bg-success">Сериал</span>
+                                {% endif %}
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <a href="{% url 'movies:detail' movie.slug %}" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-info-circle"></i>
+                                </a>
+                                <a href="{% url 'movies:watch' movie.slug %}" class="btn btn-sm btn-outline-light">
+                                    <i class="fas fa-play"></i> Смотреть
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-4x text-gray mb-3"></i>
+                <h4 class="text-gray">Ничего не найдено</h4>
+                <p>Попробуйте изменить поисковый запрос</p>
+            </div>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-search fa-4x text-gray mb-3"></i>
+            <h4 class="text-gray">Введите поисковый запрос</h4>
+            <p>Найдите свои любимые фильмы и сериалы</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

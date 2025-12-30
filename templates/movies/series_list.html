@@ -1,0 +1,49 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4">Все сериалы</h1>
+    
+    <div class="row g-4">
+        {% for series in series %}
+        <div class="col-md-6 col-lg-4 col-xl-3">
+            <div class="movie-card">
+                <div class="position-relative">
+                    {% if series.poster_url %}
+                        <img src="{{ series.poster_url }}" class="movie-poster" alt="{{ series.title }}">
+                    {% else %}
+                        <div class="movie-poster bg-dark-secondary d-flex align-items-center justify-content-center">
+                            <i class="fas fa-tv fa-3x text-gray"></i>
+                        </div>
+                    {% endif %}
+                    <div class="position-absolute top-0 end-0 m-2">
+                        <span class="badge bg-success">СЕРИАЛ</span>
+                    </div>
+                </div>
+                <div class="movie-info">
+                    <h5 class="movie-title">{{ series.title }}</h5>
+                    <div class="movie-meta">
+                        <span>{{ series.year }}</span>
+                        <span>{{ series.duration }} мин/серия</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <a href="{% url 'movies:detail' series.slug %}" class="btn btn-sm btn-primary">
+                            Подробнее
+                        </a>
+                        <a href="{% url 'movies:watch' series.slug %}" class="btn btn-sm btn-outline-light">
+                            <i class="fas fa-play"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-tv fa-4x text-gray mb-3"></i>
+            <h4 class="text-gray">Сериалов пока нет</h4>
+            <p>Добавьте сериалы через админку</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

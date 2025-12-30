@@ -1,0 +1,54 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Герой секция -->
+    <div class="hero-section">
+        <div class="container">
+            <h1 class="display-4">Смотрите фильмы и сериалы онлайн</h1>
+            <p class="lead">Тысячи фильмов и сериалов в отличном качестве</p>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Начать смотреть бесплатно</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Новые фильмы -->
+    <div class="container py-5">
+        <h2>Новые фильмы</h2>
+        <div class="row">
+            {% for movie in new_movies %}
+            <div class="col-md-3 mb-4">
+                <div class="card h-100">
+                    <img src="{{ movie.poster.url }}" class="card-img-top" alt="{{ movie.title }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ movie.title }}</h5>
+                        <p class="card-text">{{ movie.year }}</p>
+                        <a href="{% url 'movies:detail' movie.slug %}" class="btn btn-primary">Смотреть</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Новые сериалы -->
+    <div class="container py-5">
+        <h2>Новые сериалы</h2>
+        <div class="row">
+            {% for series in new_series %}
+            <div class="col-md-3 mb-4">
+                <div class="card h-100">
+                    <img src="{{ series.poster.url }}" class="card-img-top" alt="{{ series.title }}">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ series.title }}</h5>
+                        <p class="card-text">{{ series.year }}</p>
+                        <a href="{% url 'movies:detail' series.slug %}" class="btn btn-primary">Смотреть</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

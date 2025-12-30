@@ -1,0 +1,92 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-4">
+            <div class="bg-dark-secondary p-4 rounded mb-4">
+                <div class="text-center mb-4">
+                    {% if user.profile.avatar %}
+                        <img src="{{ user.profile.avatar.url }}" class="rounded-circle" width="150" height="150" alt="Avatar">
+                    {% else %}
+                        <div class="rounded-circle bg-primary d-inline-flex align-items-center justify-content-center" 
+                             style="width: 150px; height: 150px;">
+                            <i class="fas fa-user fa-4x text-white"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <h3 class="text-center mb-4">{{ user.username }}</h3>
+                
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Аватар</label>
+                        {{ form.avatar }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Обновить профиль</button>
+                </form>
+            </div>
+        </div>
+        
+        <div class="col-lg-8">
+            <div class="bg-dark-secondary p-4 rounded mb-4">
+                <h4 class="mb-4">Избранное</h4>
+                {% if favorites %}
+                    <div class="row g-3">
+                        {% for favorite in favorites %}
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center bg-dark p-3 rounded">
+                                <div class="me-3">
+                                    {% if favorite.movie.poster_url %}
+                                        <img src="{{ favorite.movie.poster_url }}" width="60" height="90" class="rounded" alt="{{ favorite.movie.title }}">
+                                    {% else %}
+                                        <div class="bg-secondary rounded d-flex align-items-center justify-content-center" 
+                                             style="width: 60px; height: 90px;">
+                                            <i class="fas fa-film text-gray"></i>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">{{ favorite.movie.title }}</h6>
+                                    <small class="text-gray">{{ favorite.movie.year }}</small>
+                                    <div class="mt-2">
+                                        <a href="{% url 'movies:detail' favorite.movie.slug %}" class="btn btn-sm btn-outline-light">
+                                            Подробнее
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray text-center py-3">У вас пока нет избранных фильмов</p>
+                {% endif %}
+            </div>
+            
+            <div class="bg-dark-secondary p-4 rounded">
+                <h4 class="mb-4">История просмотров</h4>
+                {% if watch_history %}
+                    <div class="list-group">
+                        {% for item in watch_history %}
+                        <a href="{% url 'movies:detail' item.movie.slug %}" 
+                           class="list-group-item list-group-item-action bg-dark text-light border-secondary">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ item.movie.title }}</h6>
+                                    <small class="text-gray">Просмотрено {{ item.watched_at|date:"d.m.Y H:i" }}</small>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray"></i>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray text-center py-3">История просмотров пуста</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

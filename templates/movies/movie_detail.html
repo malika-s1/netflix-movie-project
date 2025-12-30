@@ -1,0 +1,112 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-start mb-4">
+                <div class="me-4">
+                    {% if movie.poster_url %}
+                        <img src="{{ movie.poster_url }}" class="rounded" width="300" alt="{{ movie.title }}">
+                    {% else %}
+                        <div class="bg-dark-secondary rounded d-flex align-items-center justify-content-center" 
+                             style="width: 300px; height: 450px;">
+                            <i class="fas fa-film fa-5x text-gray"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <h1 class="mb-3">{{ movie.title }}</h1>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge bg-warning text-dark">{{ movie.rating|floatformat:1 }} </span>
+                        <span class="badge bg-primary">{{ movie.year }}</span>
+                        <span class="badge bg-secondary">{{ movie.duration }} мин</span>
+                        {% if movie.movie_type == 'series' %}
+                            <span class="badge bg-success">Сериал</span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="mb-4">{{ movie.description }}</p>
+                    
+                    <div class="mb-4">
+                        <h5 class="mb-2">Жанры:</h5>
+                        {% for category in movie.categories.all %}
+                            <span class="badge bg-primary me-1 mb-1">{{ category.name }}</span>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'movies:watch' movie.slug %}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-play me-2"></i>Смотреть сейчас
+                        </a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-arrow-left me-2"></i>Назад
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-dark-secondary p-4 rounded mb-4">
+                <h4 class="mb-3">Информация о фильме</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Режиссер:</strong> {{ movie.director }}</p>
+                        <p><strong>Страна:</strong> {{ movie.country }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Просмотров:</strong> {{ movie.views_count }}</p>
+                        <p><strong>Тип:</strong> 
+                            {% if movie.movie_type == 'movie' %}Фильм{% else %}Сериал{% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            {% if episodes %}
+                <div class="bg-dark-secondary p-4 rounded">
+                    <h4 class="mb-3">Сезоны и серии</h4>
+                    <div class="row g-3">
+                        {% for episode in episodes %}
+                        <div class="col-md-6">
+                            <div class="bg-dark p-3 rounded">
+                                <h6>Сезон {{ episode.season }}  Серия {{ episode.episode_number }}</h6>
+                                <p class="text-gray mb-2">{{ episode.title }}</p>
+                                <small class="text-gray">{{ episode.duration }} мин</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            {% if similar %}
+                <div class="bg-dark-secondary p-4 rounded mb-4">
+                    <h4 class="mb-3">Похожие фильмы</h4>
+                    <div class="list-group">
+                        {% for similar_movie in similar %}
+                        <a href="{% url 'movies:detail' similar_movie.slug %}" 
+                           class="list-group-item list-group-item-action bg-dark text-light border-secondary">
+                            <div class="d-flex align-items-center">
+                                <div class="me-3">
+                                    {% if similar_movie.poster_url %}
+                                        <img src="{{ similar_movie.poster_url }}" width="50" height="75" class="rounded" alt="{{ similar_movie.title }}">
+                                    {% else %}
+                                        <div class="bg-secondary rounded" style="width: 50px; height: 75px;"></div>
+                                    {% endif %}
+                                </div>
+                                <div>
+                                    <h6 class="mb-1">{{ similar_movie.title }}</h6>
+                                    <small class="text-gray">{{ similar_movie.year }}</small>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
