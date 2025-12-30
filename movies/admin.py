@@ -10,7 +10,7 @@ class CategoryAdmin(admin.ModelAdmin):
 class MovieAdmin(admin.ModelAdmin):
     list_display = ['title', 'year', 'movie_type', 'rating', 'views_count']
     list_filter = ['movie_type', 'year', 'categories']
-    search_fields = ['title', 'description']
+    search_fields = ['title', 'description', 'director']
     prepopulated_fields = {'slug': ('title',)}
     filter_horizontal = ['categories']
 
@@ -26,12 +26,15 @@ class ReviewAdmin(admin.ModelAdmin):
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
-    list_display = ['user', 'avatar']
+    list_display = ['user', 'avatar_url']  # ИЗМЕНИЛИ: было 'avatar', стало 'avatar_url'
+    search_fields = ['user__username']
 
 @admin.register(Favorite)
 class FavoriteAdmin(admin.ModelAdmin):
     list_display = ['user', 'movie', 'added_at']
+    list_filter = ['added_at']
 
 @admin.register(WatchHistory)
 class WatchHistoryAdmin(admin.ModelAdmin):
     list_display = ['user', 'movie', 'watched_at', 'progress']
+    list_filter = ['watched_at']
